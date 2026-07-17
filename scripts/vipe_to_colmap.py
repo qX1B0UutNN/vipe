@@ -47,7 +47,7 @@ def matrix_to_colmap_pose(c2w_matrix: np.ndarray) -> Tuple[np.ndarray, np.ndarra
 
 def write_cameras_txt(output_dir: Path, artifact: ArtifactPath, frame_width: int, frame_height: int):
     """Write COLMAP cameras.txt file."""
-    cameras_file = output_dir / "cameras.txt"
+    cameras_file = output_dir / "sparse" / "0" / "cameras.txt"
 
     _, intrinsics, camera_types = read_intrinsics_artifacts(artifact.intrinsics_path)
 
@@ -70,7 +70,7 @@ def write_cameras_txt(output_dir: Path, artifact: ArtifactPath, frame_width: int
 
 def write_images_txt(output_dir: Path, artifact: ArtifactPath):
     """Write COLMAP images.txt file."""
-    images_file = output_dir / "images.txt"
+    images_file = output_dir / "sparse" / "0" /  "images.txt"
 
     # Load pose data
     pose_data = np.load(artifact.pose_path)
@@ -106,7 +106,7 @@ def write_points3d_txt_from_slam_map(output_dir: Path, artifact: ArtifactPath):
 
     slam_map = SLAMMap.load(artifact.slam_map_path, device=torch.device("cpu"))
 
-    points3d_file = output_dir / "points3D.txt"
+    points3d_file = output_dir / "sparse" / "0" /  "points3D.txt"
     with open(points3d_file, "w") as f:
         f.write("# 3D point list with one line of data per point:\n")
         f.write("#   POINT3D_ID, X, Y, Z, R, G, B, ERROR, TRACK[] as (IMAGE_ID, POINT2D_IDX)\n")
@@ -132,7 +132,7 @@ def write_points3d_txt_from_depth(
     _, pose_data = read_pose_artifacts(artifact.pose_path)
     _, intrinsics, camera_types = read_intrinsics_artifacts(artifact.intrinsics_path)
     camera_type = camera_types[0]
-    points3d_file = output_dir / "points3D.txt"
+    points3d_file = output_dir / "sparse" / "0" / "points3D.txt"
 
     image_dir = output_dir / "images"
     images = sorted(list(image_dir.glob("*.jpg")))
@@ -243,6 +243,7 @@ def convert_vipe_to_colmap(artifact: ArtifactPath, output_path: Path, depth_step
 
     # Create output directory
     output_path.mkdir(parents=True, exist_ok=True)
+    (output_path / "sparse" / "0").mkdir(parents=True, exist_ok=True)
 
     # Extract frames and get video dimensions
     frame_width, frame_height = extract_frames(artifact, output_path)
